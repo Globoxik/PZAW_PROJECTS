@@ -1,5 +1,14 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.css'
+import { useState } from 'react'
+
+interface GuestProps {
+  id: number,
+  name: string[],
+  email: string,
+  phone: string,
+  ticketType: string,
+}
 
 const initialGuests = [
   {
@@ -25,7 +34,230 @@ const initialGuests = [
   },
 ];
 
+
+const [guests, setGuests] = useState<GuestProps[]>([
+  {
+    id: 1,
+    name: ["Anna", "Kowalska"],
+    email: "anna@example.com",
+    phone: "+48501123456",
+    ticketType: "standard",
+  },
+  {
+    id: 2,
+    name: ["Jan", "Nowak"],
+    email: "jan@example.com",
+    phone: "+48602123456",
+    ticketType: "vip",
+  },
+  {
+    id: 3,
+    name: ["Maria", "Wiśniewska"],
+    email: "maria@example.com",
+    phone: "+48603123456",
+    ticketType: "student",
+  },
+])
+
+
+function GuestItem({ ...props }: GuestProps) {
+  return (
+    <article className="list-group-item px-0 py-3">
+
+      <div className="d-flex align-items-center gap-3">
+
+        <div className="guest-avatar">
+          {(props.name[0])[0] + (props.name[1])[0]}
+        </div>
+
+        <div className="flex-grow-1">
+          <div className="fw-semibold">
+            {props.name[0] + " " + props.name[1]}
+          </div>
+          <div className="small text-secondary">
+            {props.email}
+          </div>
+          <div className="small text-secondary">
+            {props.phone}
+          </div>
+        </div>
+
+        <div className="text-end">
+          <span className="badge bg-primary">
+            {props.ticketType}
+          </span>
+          <div className="mt-2">
+            <button
+              className="btn btn-sm btn-outline-danger"
+              type="button"
+            >
+              Usuń
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </article>
+  )
+}
+
+function Form() {
+
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phoneNo: '',
+    ticketType: '',
+  })
+
+  function handleChange(event) {
+    const { name, value } = event.target
+    setFormData(previous => ({ ...previous, [name]: value }))
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+
+    const errors = validateForm()
+    if (Object.keys(errors).length > 0) {
+      console.error('Formularz ma błędy!', errors)
+      return
+    }
+
+    setGuests(previous => [
+      ...previous,
+      {
+        id: NaN, //zapomnialem jak counter robic
+        name: formData.name.trim().split(" "),
+        email: formData.email,
+        phone: formData.phoneNo,
+        ticketType: formData.ticketType
+      },
+    ])
+
+    formData.name = ""
+    formData.email = ""
+    formData.phoneNo = ""
+    formData.ticketType = ""
+
+  }
+
+  function validateEmail() {
+    if (!(formData.email.includes("@") && formData.email.includes("."))) {
+      return 'Musi mieć poprawny format adresu e-mail'
+    }
+    else return ""
+  }
+
+  function validatePhone() {
+    if (!(formData.phoneNo.trim().length == 9 || formData.phoneNo.trim().length == 12)) {
+      return 'Musi zawierać 9 cyfr (lub 12 znaków z nr kierunkowym). '
+    }
+    else return ""
+  }
+
+  function validateForm() {
+    const errors: Partial<Record<keyof GuestProps, string>> = {}
+    const [firstName, lastName] = formData.name.trim().split(" ")
+    if (formData.name.trim() === "") {
+      errors.name = 'Pole nie może być puste'
+    } else if (formData.name.trim().length < 3) {
+      errors.name = 'Minimum 3 znaki'
+    }
+    else if ((firstName[0] != firstName[0].toUpperCase) && (lastName[0] != lastName[0].toUpperCase)) {
+      errors.name = 'Pierwsza litera imienia i nazwiska powinny być wielką literą'
+    }
+    errors.email = validateEmail()
+
+    errors.phone = validatePhone()
+
+    if (!(formData.ticketType == "")) {
+      errors.ticketType = 'Musi zostać wybrana jedna z dostępnych opcji'
+    }
+    return errors;
+  }
+
+  return (
+    <div className="col-lg-4">
+      <section className="card shadow-sm p-4">
+        <h2 className="h5 fw-bold mb-3">
+          Dodaj uczestnika
+        </h2>
+
+        <form onSubmit={handleSubmit}>
+
+          <div className="mb-3">
+            <label className="form-label">
+              Imię i nazwisko
+            </label>
+            <input
+              type="text"
+              id='name'
+              name='name'
+              // zapamietac is invalid klase bootstrap css
+              className="form-control"
+              placeholder="Jan Kowalski"
+              value={formData.name}
+              onChange={handleChange}
+            />
+            <label className="form-label">
+              Adres e-mail
+            </label>
+            <input
+              type="email"
+              id='email'
+              name='email'
+              className="form-control"
+              value={formData.email}
+              onChange={handleChange}
+            />
+            <label className="form-label">
+              Numer Telefonu
+            </label>
+            <input
+              type="text"
+              id="phoneNo"
+              name='phoneNo'
+              className="form-control"
+              value={formData.phoneNo}
+              onChange={handleChange}
+            />
+            <label className="form-label">Rodzaj biletu</label>
+            <select className="form-control" id="ticketType" name='ticketType' value={formData.ticketType} onChange={handleChange}>
+              <option value="" hidden>Wybierz bilet</option>
+              <option value="Standard">Standard</option>
+              <option value="Student">Student</option>
+              <option value="VIP">VIP</option>
+              <option value="Premium">Premium</option>
+              <option value="Speaker">Speaker</option>
+            </select>
+            <div className="invalid-feedback">
+              Podaj poprawne imię i nazwisko.
+            </div>
+          </div>
+
+
+          {/* TODO: Registration form */}
+
+          <button
+            type="submit"
+            className="btn btn-primary w-100"
+          >
+            Dodaj uczestnika
+          </button>
+
+        </form>
+      </section>
+    </div>
+  )
+}
+
+
+
 function App() {
+
+
   return (
     <>
       {/* <!-- NAVBAR --> */}
@@ -90,42 +322,7 @@ function App() {
 
         <div className="row g-4">
           {/* <!-- REGISTRATION FORM --> */}
-          <div className="col-lg-4">
-            <section className="card shadow-sm p-4">
-              <h2 className="h5 fw-bold mb-3">
-                Dodaj uczestnika
-              </h2>
-
-              <form>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Imię i nazwisko
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control is-invalid"
-                    placeholder="Jan Kowalski"
-                  />
-                  <div className="invalid-feedback">
-                    Podaj poprawne imię i nazwisko.
-                  </div>
-                </div>
-
-
-                {/* TODO: Registration form */}
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  Dodaj uczestnika
-                </button>
-
-              </form>
-            </section>
-          </div>
-
+          <Form />
 
           {/* <!-- GUEST LIST --> */}
           <div className="col-lg-8">
@@ -174,124 +371,17 @@ function App() {
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
 
-                {/* <!-- GUEST 1 --> */}
-                <article className="list-group-item px-0 py-3">
+                {/* <!-- GUESTS --> */}
+                {initialGuests.map(guest => (
 
-                  <div className="d-flex align-items-center gap-3">
+                  <GuestItem key={guest.id} id={guest.id} name={guest.name.trim().split(" ")} email={guest.email} phone={guest.phone} ticketType={guest.ticketType} />
+                ))}
 
-                    <div className="guest-avatar">
-                      AK
-                    </div>
+                 {/* {guests.map(guest => (
 
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Anna Kowalska
-                      </div>
-                      <div className="small text-secondary">
-                        anna@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        501123456
-                      </div>
-                    </div>
+                  <GuestItem key={guest.id} id={guest.id} name={guest.name} email={guest.email} phone={guest.phone} ticketType={guest.ticketType} />
+                ))} */}
 
-                    <div className="text-end">
-                      <span className="badge bg-primary">
-                        Standard
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 2 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      JN
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Jan Nowak
-                      </div>
-                      <div className="small text-secondary">
-                        jan@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        602123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-warning text-dark">
-                        VIP
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 3 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      MW
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Maria Wiśniewska
-                      </div>
-                      <div className="small text-secondary">
-                        maria@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        603123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-success">
-                        Student
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
 
               </div>
 
